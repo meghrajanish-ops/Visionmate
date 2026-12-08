@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Object Detection</title>
+  </head>
+  <body>
+    <main class="app">
+      <h1>Object Detection</h1>
+      <p>Live camera detection using TensorFlow.js and COCO-SSD.</p>
+
+      <p><strong>Model:</strong> <span id="model-status">Loading AI model…</span></p>
+      <p><strong>Camera:</strong> <span id="camera-status">Off</span></p>
+
+      <div class="controls">
+        <button id="start-btn" type="button" disabled>Start camera</button>
+        <button id="stop-btn" type="button" disabled>Stop camera</button>
+      </div>
+
+      <p id="detection-status" role="status" aria-live="polite">
+        Waiting for the model to load.
+      </p>
+
+      <div class="content">
+        <section>
+          <h2>Camera preview</h2>
+          <div id="video-frame" class="video-frame">
+            <video id="webcam" autoplay muted playsinline></video>
+            <canvas id="overlay"></canvas>
+            <div id="camera-placeholder" class="camera-placeholder">
+              Camera preview will appear here.
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Detected objects (<span id="detection-count">0</span>)</h2>
+          <div id="objects-list" class="objects-list">
+            No objects detected yet.
+          </div>
+        </section>
+      </div>
+
+      <p class="warning">
+        This is an object-detection demo, not a navigation or obstacle-avoidance system.
+        It does not measure distance or tell you whether a walking path is safe.
+      </p>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
