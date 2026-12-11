@@ -3,6 +3,7 @@ import '@tensorflow/tfjs-backend-webgl';
 import '@tensorflow/tfjs-backend-cpu';
 import * as cocoSsd from '@tensorflow-models/coco-ssd';
 import './style.css';
+import { handleDetections, stopSpeaking, unlockSpeech } from './speech.js';
 
 const modelStatus = document.getElementById('model-status');
 const cameraStatus = document.getElementById('camera-status');
@@ -26,7 +27,7 @@ const detectionInterval = 160; // Aim for about 6 detection passes per second.
 const minimumConfidence = 0.55; // Ignore predictions below 55% confidence.
 
 // Load the TensorFlow.js backend and the pretrained COCO-SSD model.
-async function loadDetectionModel() {
+ async function loadDetectionModel() {
   try {
     modelStatus.textContent = 'Loading AI model…';
     detectionStatus.textContent = 'Loading the pretrained object-detection model. This may take a little while the first time.';
@@ -53,11 +54,15 @@ async function loadDetectionModel() {
     modelStatus.textContent = 'Model failed to load';
     detectionStatus.textContent = `Could not load the model: ${error.message}`;
   }
+  
 }
 
 // Ask the browser for camera permission and show the video stream.
 async function startCamera() {
   if (!detectionModel) return;
+
+  // Unlock speech inside the click handler (needed by Chrome/Safari/iOS).
+  unlockSpeech();
 
   startButton.disabled = true;
   detectionStatus.textContent = 'Requesting camera permission…';
@@ -125,6 +130,7 @@ async function runDetectionFrame() {
     const predictions = await detectionModel.detect(video, 20, minimumConfidence);
     drawPredictions(predictions);
     showPredictions(predictions);
+    handleDetections(predictions, video.videoWidth, video.videoHeight);
   } catch (error) {
     console.error('Detection error:', error);
     detectionStatus.textContent = `Detection error: ${error.message}`;
@@ -204,6 +210,7 @@ function showPredictions(predictions) {
 // Stop the camera and cancel the repeating detection loop.
 function stopCamera() {
   detectionIsRunning = false;
+  stopSpeaking();
   if (animationFrameId !== null) {
     cancelAnimationFrame(animationFrameId);
     animationFrameId = null;
